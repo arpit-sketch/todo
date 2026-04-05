@@ -20,8 +20,8 @@ A clean, modern task management app with user authentication, priority-based org
 
 ```
 taskr/
-├── index.html          # Complete frontend (single file)
-├── API_CONTRACT.md     # Backend API spec & DB schema
+├── index.js            # APP entry point
+├── src                 # Backend API & DB schema
 └── README.md           # You're here
 ```
 
