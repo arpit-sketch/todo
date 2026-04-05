@@ -1,218 +1,237 @@
 # ✦ Taskr — Full-Stack Todo App
 
-A clean, modern task management app with user authentication, priority-based organization, and a persistent backend. Built as a frontend + backend collaboration project.
+A modern, responsive todo application with user authentication, priority-based task management, and a beautiful dark theme. Built with Node.js, Express, MongoDB, and vanilla JavaScript.
 
 ---
 
 ## 📸 Features
 
-- 🔐 **User Authentication** — Signup, login, and logout with JWT-based sessions
-- ✅ **Todo Management** — Create, complete, and delete tasks
-- 🎯 **Priority Levels** — Assign Low / Medium / High priority to each task
-- 🔎 **Smart Filters** — View tasks by status (All, Today, Active, Completed) or priority
-- ⚡ **Optimistic UI** — Instant feedback before server confirmation
-- 💾 **Session Persistence** — Stays logged in across page refreshes
-- 📱 **Responsive** — Works on desktop and mobile
+- 🔐 **User Authentication** — Secure signup, login, and logout with JWT tokens
+- ✅ **Todo Management** — Create, complete, edit, and delete tasks
+- 🎯 **Priority Levels** — Organize tasks with Low, Medium, and High priority
+- 🔎 **Smart Filtering** — Filter by All, Today, Active, Completed, or Priority
+- ⚡ **Real-time UI** — Instant feedback with optimistic updates
+- 💾 **Data Persistence** — All data stored in MongoDB
+- 📱 **Responsive Design** — Works perfectly on desktop and mobile
+- 🎨 **Dark Theme** — Beautiful UI with smooth animations
 
 ---
 
 ## 🗂 Project Structure
 
 ```
-taskr/
-├── index.html          # Complete frontend (single file)
-├── API_CONTRACT.md     # Backend API spec & DB schema
-└── README.md           # You're here
+todo-app/
+├── public/
+│   ├── index.html          # Landing page
+│   ├── login.html          # Login page
+│   ├── signup.html         # Signup page
+│   └── app.html            # Main todo application
+├── src/
+│   ├── app.js              # Express application setup
+│   ├── index.js            # Server entry point
+│   ├── constants.js        # App constants
+│   ├── db/
+│   │   └── database.js     # MongoDB connection
+│   ├── models/
+│   │   ├── user.models.js  # User schema
+│   │   └── todo.models.js  # Todo schema
+│   ├── controllers/
+│   │   ├── auth.controller.js  # Authentication logic
+│   │   └── todo.controller.js  # Todo CRUD operations
+│   ├── middlewares/
+│   │   └── auth.middleware.js  # JWT authentication middleware
+│   └── routes/
+│       ├── auth.routes.js   # Auth API endpoints
+│       └── todo.routes.js   # Todo API endpoints
+├── .env                    # Environment variables
+├── package.json
+├── API_CONTRACT.md         # API documentation
+└── README.md               # This file
 ```
-
-> The frontend is a **zero-dependency single HTML file** — no build tools, no npm. Just open it in a browser or serve it statically.
 
 ---
 
 ## 🚀 Getting Started
 
-### Frontend
+### Prerequisites
 
-No installation needed. Either:
+- Node.js (v16 or higher)
+- MongoDB (running locally on port 27017)
 
-**Option A — Open directly:**
-```bash
-open index.html
-```
+### Installation
 
-**Option B — Serve locally** (recommended, avoids CORS issues):
-```bash
-# Python
-python3 -m http.server 8080
+1. **Clone and install dependencies:**
+   ```bash
+   git clone <repository-url>
+   cd todo-app
+   npm install
+   ```
 
-# Node
-npx serve .
-```
+2. **Environment setup:**
+   Create a `.env` file in the root directory:
+   ```env
+   PORT=8000
+   MONGO_URI=mongodb://localhost:27017
+   JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+   SESSION_SECRET=your-session-secret-key-change-this-in-production
+   CORS_ORIGIN=http://localhost:8000
+   ```
 
-Then visit `http://localhost:8080`.
+3. **Start MongoDB:**
+   Make sure MongoDB is running locally on port 27017.
+
+4. **Start the application:**
+   ```bash
+   npm run dev
+   ```
+
+5. **Open the app:**
+   Visit `http://localhost:8000` in your browser.
 
 ---
 
-### Backend
+## 🛠 Tech Stack
 
-The frontend is pre-wired to call `http://localhost:3000/api`. To change this, edit line ~70 in `index.html`:
-
-```js
-const API = {
-  BASE: 'http://localhost:3000/api',  // ← update this
-  ...
-};
-```
-
-Implement the REST API described in [`API_CONTRACT.md`](./API_CONTRACT.md). Any language/framework works — Express, FastAPI, Django, Rails, etc.
+| Component | Technology |
+|-----------|------------|
+| **Frontend** | HTML5, CSS3, Vanilla JavaScript |
+| **Backend** | Node.js, Express.js |
+| **Database** | MongoDB with Mongoose ODM |
+| **Authentication** | JWT tokens with bcrypt hashing |
+| **Styling** | Custom CSS with dark theme |
+| **Fonts** | Syne + DM Sans (Google Fonts) |
 
 ---
 
-## 🔌 API Overview
+## 🔌 API Endpoints
 
-All endpoints live under `/api`. Protected routes require `Authorization: Bearer <token>`.
+**Base URL:** `http://localhost:8000/api`
 
-### Auth
-
-| Method | Endpoint | Description | Auth required |
-|--------|----------|-------------|---------------|
-| `POST` | `/auth/signup` | Register new user, returns JWT + user | ❌ |
-| `POST` | `/auth/login` | Login, returns JWT + user | ❌ |
-| `POST` | `/auth/logout` | Invalidate session | ✅ |
+### Authentication
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/auth/signup` | User registration |
+| `POST` | `/auth/login` | User login |
+| `POST` | `/auth/logout` | User logout |
 
 ### Todos
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/todos` | Get all user todos |
+| `POST` | `/todos` | Create new todo |
+| `PATCH` | `/todos/:id` | Update todo (complete/edit) |
+| `DELETE` | `/todos/:id` | Delete todo |
 
-| Method | Endpoint | Description | Auth required |
-|--------|----------|-------------|---------------|
-| `GET` | `/todos` | Get all todos for current user | ✅ |
-| `POST` | `/todos` | Create a new todo | ✅ |
-| `PATCH` | `/todos/:id` | Update a todo (complete, edit, reprioritize) | ✅ |
-| `DELETE` | `/todos/:id` | Delete a todo | ✅ |
+All todo endpoints require JWT authentication via `Authorization: Bearer <token>` header.
 
-See [`API_CONTRACT.md`](./API_CONTRACT.md) for full request/response shapes.
+---
+
+## 🛠 Development
+
+### Available Scripts
+
+- `npm run dev` - Start development server with auto-reload (nodemon)
+- `npm test` - Run tests (currently not implemented)
+
+### Project Architecture
+
+- **Backend:** RESTful API with Express.js
+- **Database:** MongoDB with Mongoose schemas
+- **Authentication:** JWT tokens with bcrypt password hashing
+- **Frontend:** Single-page application with vanilla JavaScript
+- **Security:** CORS protection, input validation, secure password storage
+
+### Security Features
+
+- Password hashing with bcrypt
+- JWT token authentication
+- CORS protection
+- Input validation and sanitization
 
 ---
 
 ## 🗄 Database Schema
 
-### `users`
-| Column | Type | Notes |
-|--------|------|-------|
-| `id` | UUID / INT | Primary key |
-| `name` | VARCHAR(100) | |
-| `email` | VARCHAR(255) | Unique |
-| `password` | VARCHAR(255) | Bcrypt hashed |
-| `created_at` | TIMESTAMP | |
+### Users Collection
+```javascript
+{
+  FullName: String (required),
+  Email: String (required, unique),
+  Password: String (required, min: 8 chars),
+  createdAt: Date,
+  updatedAt: Date
+}
+```
 
-### `todos`
-| Column | Type | Notes |
-|--------|------|-------|
-| `id` | UUID / INT | Primary key |
-| `user_id` | FK → users.id | Owner |
-| `title` | VARCHAR(200) | |
-| `completed` | BOOLEAN | Default: `false` |
-| `priority` | ENUM | `low` \| `medium` \| `high` |
-| `created_at` | TIMESTAMP | |
+### Todos Collection
+```javascript
+{
+  title: String (required),
+  completed: Boolean (default: false),
+  priority: String (enum: ['low', 'medium', 'high'], default: 'medium'),
+  user: ObjectId (ref: 'User', required),
+  createdAt: Date,
+  updatedAt: Date
+}
+```
 
 ---
 
-## 🔒 Auth Flow
+## 🔒 Authentication Flow
 
 ```
-User fills signup/login form
+User submits login/signup form
         ↓
-POST /auth/signup  or  POST /auth/login
+Frontend sends POST to /api/auth/login or /api/auth/signup
         ↓
-Server returns { token, user }
+Server validates credentials, creates JWT token
+        ↓
+Server returns { token, user } object
         ↓
 Frontend stores token in localStorage
         ↓
-All subsequent requests include:
-  Authorization: Bearer <token>
+All API requests include Authorization: Bearer <token>
         ↓
-Server validates token on every protected route
+Server validates token on protected routes
         ↓
-401 response → frontend auto-logs out
+Invalid token → 401 response → auto-logout
 ```
 
 ---
 
-## 🛠 Backend Implementation Notes
-
-- **Password hashing** — Use `bcrypt` (min cost factor 10) before storing passwords. Never store plaintext.
-- **JWT** — Sign with a secret key, set a reasonable expiry (`7d` recommended). Return as `token` in auth responses.
-- **User isolation** — Always filter todos by `user_id` from the decoded token, not from the request body.
-- **CORS** — Enable `Access-Control-Allow-Origin` for the frontend's origin (or `*` in development).
-- **Optimistic UI** — The frontend updates the UI immediately and reconciles on server response. Your API just needs to return the correct shaped object.
-- **Error format** — Always return `{ "message": "..." }` on errors with the appropriate HTTP status code.
-
----
-
-## 🧪 Testing the API (cURL examples)
+## 🧪 Testing the API
 
 ```bash
 # Signup
-curl -X POST http://localhost:3000/api/auth/signup \
+curl -X POST http://localhost:8000/api/auth/signup \
   -H "Content-Type: application/json" \
-  -d '{"name":"Jane","email":"jane@example.com","password":"secret123"}'
+  -d '{"name":"John Doe","email":"john@example.com","password":"password123"}'
 
 # Login
-curl -X POST http://localhost:3000/api/auth/login \
+curl -X POST http://localhost:8000/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"jane@example.com","password":"secret123"}'
+  -d '{"email":"john@example.com","password":"password123"}'
 
-# Get todos (replace TOKEN)
-curl http://localhost:3000/api/todos \
+# Get todos (replace TOKEN with actual JWT)
+curl http://localhost:8000/api/todos \
   -H "Authorization: Bearer TOKEN"
 
 # Create todo
-curl -X POST http://localhost:3000/api/todos \
+curl -X POST http://localhost:8000/api/todos \
   -H "Authorization: Bearer TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"title":"Ship the backend","priority":"high"}'
+  -d '{"title":"Complete project","priority":"high"}'
 
 # Toggle complete (replace TODO_ID)
-curl -X PATCH http://localhost:3000/api/todos/TODO_ID \
+curl -X PATCH http://localhost:8000/api/todos/TODO_ID \
   -H "Authorization: Bearer TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"completed":true}'
 
 # Delete todo
-curl -X DELETE http://localhost:3000/api/todos/TODO_ID \
+curl -X DELETE http://localhost:8000/api/todos/TODO_ID \
   -H "Authorization: Bearer TOKEN"
 ```
-
----
-
-## 🧑‍💻 Tech Stack
-
-| Layer | Technology |
-|-------|------------|
-| Frontend | Vanilla HTML / CSS / JavaScript |
-| Fonts | Syne (headings) + DM Sans (body) via Google Fonts |
-| Auth | JWT (Bearer token) |
-| Backend | Your choice (Express / FastAPI / Django / etc.) |
-| Database | Your choice (PostgreSQL / MySQL / MongoDB / etc.) |
-
----
-
-## 📋 Backend Checklist
-
-- [ ] Set up project & install dependencies
-- [ ] Connect to database
-- [ ] Create `users` table/model
-- [ ] Create `todos` table/model
-- [ ] `POST /auth/signup` — hash password, create user, return JWT
-- [ ] `POST /auth/login` — verify credentials, return JWT
-- [ ] `POST /auth/logout` — invalidate token (optional)
-- [ ] JWT middleware for protected routes
-- [ ] `GET /todos` — return user's todos
-- [ ] `POST /todos` — create todo
-- [ ] `PATCH /todos/:id` — update todo (with ownership check)
-- [ ] `DELETE /todos/:id` — delete todo (with ownership check)
-- [ ] Enable CORS
-- [ ] Test all endpoints with cURL or Postman
-- [ ] Point frontend `API.BASE` to your server URL
 
 ---
 

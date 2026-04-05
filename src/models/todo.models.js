@@ -1,22 +1,27 @@
 import mongoose from "mongoose";
 
 const TodoSchema = new mongoose.Schema({
-    Title: {
+    title: {
         type: String,
         required: true
     },
-    Description: {
-        type: String,
-        required: true
+    completed: {
+        type: Boolean,
+        default: false
     },
-    User: {
+    priority: {
+        type: String,
+        enum: ['low', 'medium', 'high'],
+        default: 'medium'
+    },
+    user: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
         required: true
     }
 },{
     timestamps: true
-}); 
+});
 
 const Todo = mongoose.model('Todo', TodoSchema);
 

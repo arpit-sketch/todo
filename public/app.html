@@ -354,7 +354,7 @@
 
 <script>
   /* ════ CONFIG ════ */
-  const API_BASE = 'http://localhost:3000/api'; // ← update to your server
+  const API_BASE = 'http://localhost:8000/api'; // ← update to your server
 
   /* ════ AUTH GUARD ════ */
   const session = JSON.parse(localStorage.getItem('taskr_session') || 'null');
@@ -394,8 +394,8 @@
       const res  = await fetch(`${API_BASE}/todos`, { headers: authHeaders() });
       if (res.status === 401) return handleLogout();
       const data = await res.json();
-      // Expected: { todos: [ { id, title, completed, priority, createdAt } ] }
-      todos = data.todos || [];
+      // Expected: { todos: [ { _id, title, completed, priority, createdAt } ] }
+      todos = (data.todos || []).map(t => ({ ...t, id: t._id }));
     } catch {
       todos = [];
     }
@@ -419,9 +419,9 @@
         method: 'POST', headers: authHeaders(),
         body: JSON.stringify({ title, priority }),
       });
-      // Expected: { todo: { id, title, completed, priority, createdAt } }
+      // Expected: { todo: { _id, title, completed, priority, createdAt } }
       const data = await res.json();
-      todos = todos.map(t => t.id === tempId ? data.todo : t);
+      todos = todos.map(t => t.id === tempId ? { ...data.todo, id: data.todo._id } : t);
       render();
       showToast('Task added ✦');
     } catch {
@@ -436,12 +436,15 @@
     todo.completed = !prev;
     render();
     try {
-      await fetch(`${API_BASE}/todos/${id}`, {
+      const response = await fetch(`${API_BASE}/todos/${id}`, {
         method: 'PATCH', headers: authHeaders(),
         body: JSON.stringify({ completed: !prev }),
       });
-      // Expected: { todo: { ...updated } }
-    } catch {
+      const data = await response.json();
+      // Update the local todo with the server response
+      todos = todos.map(t => t.id === id ? { ...data.todo, id: data.todo._id } : t);
+      render();
+    } catch (error) {
       todo.completed = prev;
       render();
     }
