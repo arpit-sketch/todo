@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Account — Taskr</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #06060d;
+      --surface: #0f0f1a;
+      --surface2: #171724;
+      --border: #23233a;
+      --accent: #7c6af7;
+      --accent2: #f7a26a;
+      --accent3: #6af7c4;
+      --text: #eeeef8;
+      --text-muted: #6e6e92;
+      --danger: #f76a6a;
+      --success: #6af7a2;
+    }
+    html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+
+    .bg-canvas { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: .4; animation: drift 16s ease-in-out infinite; }
+    .orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, #f7a26a 0%, transparent 70%); top: -100px; right: -100px; }
+    .orb-2 { width: 600px; height: 600px; background: radial-gradient(circle, #7c6af7 0%, transparent 70%); bottom: -200px; left: -100px; animation-delay: -8s; }
+    @keyframes drift { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-25px,20px)} }
+
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image: linear-gradient(rgba(124,106,247,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(124,106,247,.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .page-wrap {
+      position: relative; z-index: 1; height: 100vh;
+      display: grid; grid-template-columns: 1fr 1fr;
+    }
+
+    /* Left — form */
+    .left-panel {
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px 48px; overflow-y: auto;
+    }
+    .auth-form-wrap { width: 100%; max-width: 400px; animation: fadeUp .6s .1s both; }
+
+    .form-brand { display: flex; align-items: center; gap: 8px; text-decoration: none; margin-bottom: 32px; }
+    .form-brand-icon { width: 30px; height: 30px; background: var(--accent); border-radius: 8px; display: grid; place-items: center; font-size: 14px; }
+    .form-brand-name { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; color: var(--text); }
+
+    .form-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+    .form-sub { color: var(--text-muted); font-size: 14px; margin-bottom: 32px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    input[type=email], input[type=password], input[type=text] {
+      width: 100%; background: var(--surface2); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 13px 16px; color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-size: 15px; outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,106,247,.15); }
+    input::placeholder { color: var(--text-muted); }
+    input.valid { border-color: var(--success); }
+    input.invalid { border-color: var(--danger); }
+
+    .password-strength { margin-top: 8px; }
+    .strength-bar { display: flex; gap: 4px; }
+    .strength-seg { height: 3px; flex: 1; border-radius: 99px; background: var(--border); transition: background .3s; }
+    .strength-label { font-size: 11px; color: var(--text-muted); margin-top: 5px; }
+
+    .btn-submit {
+      width: 100%; background: var(--accent); color: #fff; border: none; border-radius: 10px;
+      padding: 14px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 6px 24px rgba(124,106,247,.4); transition: all .2s; margin-top: 8px;
+    }
+    .btn-submit:hover { background: #9080ff; transform: translateY(-1px); }
+    .btn-submit:disabled { opacity: .7; cursor: not-allowed; transform: none; }
+
+    .auth-switch { text-align: center; font-size: 14px; color: var(--text-muted); margin-top: 20px; }
+    .auth-switch a { color: var(--accent); text-decoration: none; font-weight: 500; }
+
+    .terms { text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 14px; line-height: 1.6; }
+
+    .error-msg {
+      background: rgba(247,106,106,.1); border: 1px solid rgba(247,106,106,.25); color: #f79a9a;
+      border-radius: 10px; padding: 11px 16px; font-size: 13px; margin-bottom: 16px; display: none;
+    }
+    .error-msg.show { display: block; animation: shake .4s; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-5px)} 40%,80%{transform:translateX(5px)} }
+
+    .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.25); border-top-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeUp { from { opacity:0; transform: translateY(20px); } }
+
+    /* Right panel */
+    .right-panel {
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 40px 56px; border-left: 1px solid var(--border);
+      background: rgba(15,15,26,.5); backdrop-filter: blur(20px);
+      animation: fadeUp .6s .2s both;
+    }
+    .right-headline {
+      font-family: 'Syne', sans-serif; font-size: clamp(28px, 2.5vw, 40px);
+      font-weight: 800; letter-spacing: -1.5px; line-height: 1.15; margin-bottom: 48px;
+    }
+    .right-headline span {
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    .perks { display: flex; flex-direction: column; gap: 22px; }
+    .perk { display: flex; align-items: flex-start; gap: 16px; }
+    .perk-icon {
+      width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+      font-size: 18px; flex-shrink: 0; margin-top: 2px;
+    }
+    .perk-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+    .perk-desc { font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+
+    .right-bottom { margin-top: 48px; }
+    .stat-row { display: flex; gap: 32px; }
+    .stat-num { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; }
+    .stat-lbl { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    @media (max-width: 768px) {
+      .page-wrap { grid-template-columns: 1fr; overflow-y: auto; }
+      .right-panel { display: none; }
+      .left-panel { min-height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-canvas">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+</div>
+<div class="bg-grid"></div>
+
+<div class="page-wrap">
+
+  <!-- Left — Form -->
+  <div class="left-panel">
+    <div class="auth-form-wrap">
+      <a href="index.html" class="form-brand">
+        <div class="form-brand-icon">✦</div>
+        <div class="form-brand-name">Taskr</div>
+      </a>
+
+      <div class="form-title">Create your account</div>
+      <div class="form-sub">Free forever. No credit card needed.</div>
+
+      <div class="error-msg" id="signup-error"></div>
+
+      <div class="form-group">
+        <label for="name">Full name</label>
+        <input type="text" id="name" placeholder="John Doe"/>
+      </div>
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Min. 8 characters" autocomplete="new-password" oninput="checkStrength(this.value)"/>
+        <div class="password-strength">
+          <div class="strength-bar">
+            <div class="strength-seg" id="s1"></div>
+            <div class="strength-seg" id="s2"></div>
+            <div class="strength-seg" id="s3"></div>
+            <div class="strength-seg" id="s4"></div>
+          </div>
+          <div class="strength-label" id="strength-label"></div>
+        </div>
+      </div>
+
+      <button class="btn-submit" id="submit-btn" onclick="handleSignup()">
+        <span id="btn-label">Create account</span>
+        <div class="spinner" id="spinner"></div>
+      </button>
+
+      <p class="terms">By signing up, you agree to our Terms of Service and Privacy Policy.</p>
+      <div class="auth-switch">Already have an account? <a href="login.html">Sign in →</a></div>
+      <div style="text-align:center;margin-top:14px"><a href="index.html" style="color:var(--text-muted);font-size:13px;text-decoration:none">← Back to home</a></div>
+    </div>
+  </div>
+
+  <!-- Right — Perks -->
+  <div class="right-panel">
+    <h2 class="right-headline">Join thousands<br/>getting more<br/><span>done every day.</span></h2>
+
+    <div class="perks">
+      <div class="perk">
+        <div class="perk-icon" style="background:rgba(124,106,247,.15)">🔐</div>
+        <div>
+          <div class="perk-title">Private by default</div>
+          <div class="perk-desc">Your tasks are encrypted and only accessible by you. We never share your data.</div>
+        </div>
+      </div>
+      <div class="perk">
+        <div class="perk-icon" style="background:rgba(106,247,196,.15)">☁️</div>
+        <div>
+          <div class="perk-title">Synced everywhere</div>
+          <div class="perk-desc">Access your tasks from any device. Everything stays perfectly in sync.</div>
+        </div>
+      </div>
+      <div class="perk">
+        <div class="perk-icon" style="background:rgba(247,162,106,.15)">⚡</div>
+        <div>
+          <div class="perk-title">Blazing fast</div>
+          <div class="perk-desc">Optimistic UI means no waiting. The app responds instantly to every action.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-bottom">
+      <div class="stat-row">
+        <div>
+          <div class="stat-num">10k+</div>
+          <div class="stat-lbl">Active users</div>
+        </div>
+        <div>
+          <div class="stat-num">1M+</div>
+          <div class="stat-lbl">Tasks created</div>
+        </div>
+        <div>
+          <div class="stat-num">4.9★</div>
+          <div class="stat-lbl">Avg. rating</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const API_BASE = 'http://localhost:3000/api'; // ← update to your server
+
+  // Redirect if already logged in
+  if (localStorage.getItem('taskr_session')) {
+    window.location.href = 'app.html';
+  }
+
+  document.getElementById('password').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleSignup();
+  });
+
+  function checkStrength(val) {
+    const segs = [document.getElementById('s1'), document.getElementById('s2'), document.getElementById('s3'), document.getElementById('s4')];
+    const lbl  = document.getElementById('strength-label');
+    const colors = ['#f76a6a','#f7a26a','#f7e06a','#6af7a2'];
+    const labels = ['Too short','Weak','Good','Strong'];
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    if (val.length === 0) { segs.forEach(s => s.style.background = 'var(--border)'); lbl.textContent = ''; return; }
+    segs.forEach((s, i) => { s.style.background = i < score ? colors[score-1] : 'var(--border)'; });
+    lbl.textContent = labels[score-1] || '';
+    lbl.style.color = colors[score-1];
+  }
+
+  async function handleSignup() {
+    const name     = document.getElementById('name').value.trim();
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const errEl    = document.getElementById('signup-error');
+    errEl.classList.remove('show');
+
+    if (!name || !email || !password) {
+      errEl.textContent = 'Please fill in all fields.';
+      return errEl.classList.add('show');
+    }
+    if (password.length < 8) {
+      errEl.textContent = 'Password must be at least 8 characters.';
+      return errEl.classList.add('show');
+    }
+
+    const btn = document.getElementById('submit-btn');
+    document.getElementById('btn-label').style.opacity = '0';
+    document.getElementById('spinner').style.display = 'block';
+    btn.disabled = true;
+
+    try {
+      const res  = await fetch(`${API_BASE}/auth/signup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Signup failed. Try again.');
+
+      // Expected: { token: "...", user: { id, name, email } }
+      localStorage.setItem('taskr_session', JSON.stringify({ token: data.token, user: data.user }));
+      window.location.href = 'app.html';
+    } catch (e) {
+      errEl.textContent = e.message;
+      errEl.classList.add('show');
+      document.getElementById('btn-label').style.opacity = '1';
+      document.getElementById('spinner').style.display = 'none';
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>

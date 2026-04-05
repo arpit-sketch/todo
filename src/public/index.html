@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Taskr — Get Things Done</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #06060d;
+      --surface: #0f0f1a;
+      --surface2: #171724;
+      --border: #23233a;
+      --accent: #7c6af7;
+      --accent2: #f7a26a;
+      --accent3: #6af7c4;
+      --text: #eeeef8;
+      --text-muted: #6e6e92;
+    }
+    html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+    /* Animated background */
+    .bg-canvas {
+      position: fixed; inset: 0; z-index: 0; overflow: hidden;
+    }
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; animation: drift 14s ease-in-out infinite;
+    }
+    .orb-1 { width: 700px; height: 700px; background: radial-gradient(circle, #7c6af7 0%, transparent 70%); top: -200px; left: -150px; animation-delay: 0s; }
+    .orb-2 { width: 500px; height: 500px; background: radial-gradient(circle, #f7a26a 0%, transparent 70%); bottom: -100px; right: -100px; animation-delay: -5s; }
+    .orb-3 { width: 400px; height: 400px; background: radial-gradient(circle, #6af7c4 0%, transparent 70%); top: 50%; left: 55%; animation-delay: -9s; opacity: .3; }
+    @keyframes drift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(40px, -30px) scale(1.05); }
+      66% { transform: translate(-30px, 40px) scale(.97); }
+    }
+
+    /* Grid overlay */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image: linear-gradient(rgba(124,106,247,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(124,106,247,.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* Nav */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 60px;
+      background: rgba(6,6,13,.7); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      animation: slideDown .6s cubic-bezier(.4,0,.2,1) both;
+    }
+    @keyframes slideDown { from { opacity:0; transform: translateY(-20px); } }
+
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo-icon {
+      width: 34px; height: 34px; background: var(--accent); border-radius: 9px;
+      display: grid; place-items: center; font-size: 16px;
+      box-shadow: 0 0 20px rgba(124,106,247,.5);
+    }
+    .nav-logo-name { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -.4px; }
+
+    .nav-links { display: flex; align-items: center; gap: 8px; }
+    .nav-link { color: var(--text-muted); text-decoration: none; font-size: 14px; padding: 8px 16px; border-radius: 8px; transition: all .2s; }
+    .nav-link:hover { color: var(--text); background: rgba(255,255,255,.05); }
+    .btn-nav {
+      background: var(--accent); color: #fff; border: none; border-radius: 8px;
+      padding: 9px 20px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+      cursor: pointer; text-decoration: none; transition: all .2s;
+      box-shadow: 0 4px 16px rgba(124,106,247,.4);
+    }
+    .btn-nav:hover { background: #9080ff; transform: translateY(-1px); box-shadow: 0 6px 24px rgba(124,106,247,.5); }
+
+    /* Hero */
+    .hero {
+      position: relative; z-index: 1; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 120px 24px 80px;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(124,106,247,.1); border: 1px solid rgba(124,106,247,.25);
+      color: #a599ff; border-radius: 99px; padding: 6px 16px; font-size: 13px; font-weight: 500;
+      margin-bottom: 32px;
+      animation: fadeUp .7s .1s cubic-bezier(.4,0,.2,1) both;
+    }
+    .hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    .hero-title {
+      font-family: 'Syne', sans-serif; font-size: clamp(52px, 8vw, 96px);
+      font-weight: 800; line-height: 1.0; letter-spacing: -3px;
+      margin-bottom: 24px;
+      animation: fadeUp .7s .2s cubic-bezier(.4,0,.2,1) both;
+    }
+    .hero-title .line-1 { display: block; color: var(--text); }
+    .hero-title .line-2 {
+      display: block;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 20px); color: var(--text-muted); max-width: 520px;
+      line-height: 1.65; margin-bottom: 48px; font-weight: 300;
+      animation: fadeUp .7s .3s cubic-bezier(.4,0,.2,1) both;
+    }
+
+    .hero-cta {
+      display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+      animation: fadeUp .7s .4s cubic-bezier(.4,0,.2,1) both;
+    }
+    .btn-hero-primary {
+      background: var(--accent); color: #fff; border: none; border-radius: 12px;
+      padding: 16px 32px; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 500;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 8px 32px rgba(124,106,247,.45); transition: all .2s;
+    }
+    .btn-hero-primary:hover { background: #9080ff; transform: translateY(-2px); box-shadow: 0 12px 40px rgba(124,106,247,.55); }
+    .btn-hero-secondary {
+      background: transparent; color: var(--text); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 15px 32px; font-family: 'DM Sans', sans-serif;
+      font-size: 16px; font-weight: 500; cursor: pointer; text-decoration: none;
+      transition: all .2s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-hero-secondary:hover { border-color: var(--accent); color: var(--accent); background: rgba(124,106,247,.06); }
+
+    @keyframes fadeUp { from { opacity:0; transform: translateY(24px); } }
+
+    /* App preview mockup */
+    .hero-mockup {
+      position: relative; z-index: 1; margin: 80px auto 0; max-width: 860px; width: 100%;
+      padding: 0 24px;
+      animation: fadeUp .8s .5s cubic-bezier(.4,0,.2,1) both;
+    }
+    .mockup-window {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      overflow: hidden; box-shadow: 0 40px 120px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.04) inset;
+    }
+    .mockup-bar {
+      background: var(--surface2); border-bottom: 1px solid var(--border);
+      padding: 14px 20px; display: flex; align-items: center; gap: 8px;
+    }
+    .mockup-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .mockup-dot-1 { background: #f76a6a; }
+    .mockup-dot-2 { background: #f7c46a; }
+    .mockup-dot-3 { background: #6af7a2; }
+    .mockup-url { margin-left: 12px; background: var(--bg); border-radius: 6px; padding: 5px 14px; font-size: 12px; color: var(--text-muted); flex: 1; max-width: 260px; }
+
+    .mockup-body { display: flex; height: 320px; }
+    .mockup-sidebar { width: 180px; border-right: 1px solid var(--border); padding: 20px 14px; flex-shrink: 0; }
+    .mockup-nav-item { height: 10px; border-radius: 99px; background: var(--border); margin-bottom: 10px; }
+    .mockup-nav-item:nth-child(2) { width: 70%; background: rgba(124,106,247,.3); }
+    .mockup-nav-item:nth-child(4) { width: 55%; }
+    .mockup-nav-item:nth-child(5) { width: 80%; }
+    .mockup-nav-item:nth-child(6) { width: 65%; }
+
+    .mockup-main { flex: 1; padding: 20px; overflow: hidden; }
+    .mockup-task {
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;
+    }
+    .mockup-task::before { content:''; width: 3px; height: 100%; position: absolute; left: 0; background: var(--accent); border-radius: 99px; }
+    .mockup-check { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; }
+    .mockup-check.done { background: var(--accent); border-color: var(--accent); }
+    .mockup-task-text { height: 10px; background: var(--border); border-radius: 6px; flex: 1; }
+    .mockup-task:nth-child(1) .mockup-task-text { width: 70%; }
+    .mockup-task:nth-child(2) .mockup-task-text { width: 55%; }
+    .mockup-task:nth-child(3) { opacity: .5; }
+    .mockup-badge { height: 16px; width: 36px; border-radius: 99px; background: rgba(124,106,247,.25); }
+    .mockup-badge.orange { background: rgba(247,162,106,.25); }
+    .mockup-badge.green { background: rgba(106,247,196,.25); }
+
+    /* Features */
+    .features {
+      position: relative; z-index: 1; padding: 100px 24px;
+      max-width: 1100px; margin: 0 auto;
+    }
+    .section-label {
+      text-align: center; font-size: 12px; font-weight: 600; letter-spacing: .15em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif; font-size: clamp(32px, 4vw, 48px); font-weight: 700;
+      text-align: center; margin-bottom: 16px; letter-spacing: -1.5px;
+    }
+    .section-sub { text-align: center; color: var(--text-muted); font-size: 17px; max-width: 480px; margin: 0 auto 64px; }
+
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .feature-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 32px; transition: all .25s; position: relative; overflow: hidden;
+    }
+    .feature-card::before {
+      content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .3s;
+      background: radial-gradient(ellipse at 50% 0%, rgba(124,106,247,.12) 0%, transparent 70%);
+    }
+    .feature-card:hover { border-color: rgba(124,106,247,.3); transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,0,0,.3); }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;
+      font-size: 22px; margin-bottom: 20px;
+    }
+    .feature-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .feature-desc { color: var(--text-muted); font-size: 14px; line-height: 1.65; }
+
+    /* CTA Section */
+    .cta-section {
+      position: relative; z-index: 1; padding: 80px 24px 120px;
+      text-align: center;
+    }
+    .cta-card {
+      max-width: 680px; margin: 0 auto;
+      background: linear-gradient(135deg, rgba(124,106,247,.15) 0%, rgba(106,247,196,.08) 100%);
+      border: 1px solid rgba(124,106,247,.25); border-radius: 28px;
+      padding: 64px 48px;
+      box-shadow: 0 0 80px rgba(124,106,247,.1);
+    }
+    .cta-title { font-family: 'Syne', sans-serif; font-size: clamp(28px, 4vw, 42px); font-weight: 800; margin-bottom: 16px; letter-spacing: -1px; }
+    .cta-sub { color: var(--text-muted); font-size: 16px; margin-bottom: 36px; }
+
+    /* Footer */
+    footer {
+      position: relative; z-index: 1; text-align: center;
+      padding: 28px; border-top: 1px solid var(--border);
+      color: var(--text-muted); font-size: 13px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 640px) {
+      nav { padding: 16px 20px; }
+      .nav-links .nav-link { display: none; }
+      .mockup-sidebar { display: none; }
+      .cta-card { padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-canvas">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+<div class="bg-grid"></div>
+
+<!-- Nav -->
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon">✦</div>
+    <div class="nav-logo-name">Taskr</div>
+  </a>
+  <div class="nav-links">
+    <a href="#features" class="nav-link">Features</a>
+    <a href="login.html" class="nav-link">Sign in</a>
+    <a href="signup.html" class="btn-nav">Get started free</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-badge">
+    <div class="hero-badge-dot"></div>
+    Simple. Focused. Productive.
+  </div>
+  <h1 class="hero-title">
+    <span class="line-1">Your tasks,</span>
+    <span class="line-2">finally in order.</span>
+  </h1>
+  <p class="hero-sub">
+    Taskr keeps your work organized with priority levels, smart filters, and a workspace that gets out of your way.
+  </p>
+  <div class="hero-cta">
+    <a href="signup.html" class="btn-hero-primary">Start for free →</a>
+    <a href="login.html" class="btn-hero-secondary">Sign in</a>
+  </div>
+
+  <!-- App mockup -->
+  <div class="hero-mockup">
+    <div class="mockup-window">
+      <div class="mockup-bar">
+        <div class="mockup-dot mockup-dot-1"></div>
+        <div class="mockup-dot mockup-dot-2"></div>
+        <div class="mockup-dot mockup-dot-3"></div>
+        <div class="mockup-url">app.taskr.io/todos</div>
+      </div>
+      <div class="mockup-body">
+        <div class="mockup-sidebar">
+          <div class="mockup-nav-item" style="width:50%;margin-bottom:20px;background:rgba(124,106,247,.5)"></div>
+          <div class="mockup-nav-item"></div>
+          <div class="mockup-nav-item"></div>
+          <div class="mockup-nav-item"></div>
+          <div class="mockup-nav-item"></div>
+          <div class="mockup-nav-item"></div>
+        </div>
+        <div class="mockup-main">
+          <div style="height:10px;width:140px;background:var(--border);border-radius:6px;margin-bottom:16px"></div>
+          <div class="mockup-task" style="position:relative">
+            <div class="mockup-check done"></div>
+            <div class="mockup-task-text" style="opacity:.5"></div>
+            <div class="mockup-badge green"></div>
+          </div>
+          <div class="mockup-task" style="position:relative">
+            <div class="mockup-check"></div>
+            <div class="mockup-task-text"></div>
+            <div class="mockup-badge"></div>
+          </div>
+          <div class="mockup-task" style="position:relative">
+            <div class="mockup-check"></div>
+            <div class="mockup-task-text" style="width:80%"></div>
+            <div class="mockup-badge orange"></div>
+          </div>
+          <div class="mockup-task" style="position:relative">
+            <div class="mockup-check"></div>
+            <div class="mockup-task-text" style="width:45%"></div>
+            <div class="mockup-badge"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features" id="features">
+  <div class="section-label">Why Taskr</div>
+  <h2 class="section-title">Everything you need, nothing you don't</h2>
+  <p class="section-sub">Built for people who want to focus on work, not on figuring out their tools.</p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(124,106,247,.15)">🔐</div>
+      <div class="feature-title">Secure accounts</div>
+      <div class="feature-desc">Your tasks are private and protected. Sign up with email, log in from anywhere, and your data follows you.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(247,162,106,.15)">🎯</div>
+      <div class="feature-title">Priority levels</div>
+      <div class="feature-desc">Tag every task as Low, Medium, or High priority. Focus on what matters with visual color cues at a glance.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(106,247,196,.15)">⚡</div>
+      <div class="feature-title">Instant updates</div>
+      <div class="feature-desc">Optimistic UI means the interface responds immediately. No loading spinners for every little action.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(124,106,247,.15)">🔎</div>
+      <div class="feature-title">Smart filters</div>
+      <div class="feature-desc">View by status, by priority, or by date. Today's tasks, completed work, and active items all one click away.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(247,106,106,.15)">💾</div>
+      <div class="feature-title">Always in sync</div>
+      <div class="feature-desc">Every task is saved to your account in the cloud. Switch devices and pick up right where you left off.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(247,162,106,.15)">🌙</div>
+      <div class="feature-title">Built to last</div>
+      <div class="feature-desc">Dark-first design that's easy on the eyes during long sessions. Keyboard-friendly with Enter to submit.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-card">
+    <div class="cta-title">Ready to get organized?</div>
+    <p class="cta-sub">Create your free account in seconds. No credit card required.</p>
+    <a href="signup.html" class="btn-hero-primary" style="display:inline-flex">Create free account →</a>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 Taskr. Made with ✦ &nbsp;·&nbsp; <a href="login.html">Sign in</a> &nbsp;·&nbsp; <a href="signup.html">Sign up</a></p>
+</footer>
+
+</body>
+</html>
