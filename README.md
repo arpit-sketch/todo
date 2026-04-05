@@ -20,6 +20,7 @@ A modern, responsive todo application with user authentication, priority-based t
 ## 🗂 Project Structure
 
 ```
+<<<<<<< HEAD
 todo-app/
 ├── public/
 │   ├── index.html          # Landing page
@@ -47,6 +48,12 @@ todo-app/
 ├── package.json
 ├── API_CONTRACT.md         # API documentation
 └── README.md               # This file
+=======
+taskr/
+├── index.js            # APP entry point
+├── src                 # Backend API & DB schema
+└── README.md           # You're here
+>>>>>>> c045ad68c7a61a54835b5976ae3503fb34caf064
 ```
 
 ---
