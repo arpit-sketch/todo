@@ -1,4 +1,4 @@
-# ✦ Taskr — Full-Stack Todo App
+# Taskr — Full-Stack Todo App
 
 A modern, responsive todo application with user authentication, priority-based task management, and a beautiful dark theme. Built with Node.js, Express, MongoDB, and vanilla JavaScript.
 
