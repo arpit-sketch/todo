@@ -51,46 +51,7 @@ todo-app/
 
 ---
 
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js (v16 or higher)
-- MongoDB (running locally on port 27017)
-
-### Installation
-
-1. **Clone and install dependencies:**
-   ```bash
-   git clone <repository-url>
-   cd todo-app
-   npm install
-   ```
-
-2. **Environment setup:**
-   Create a `.env` file in the root directory:
-   ```env
-   PORT=8000
-   MONGO_URI=mongodb://localhost:27017
-   JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
-   SESSION_SECRET=your-session-secret-key-change-this-in-production
-   CORS_ORIGIN=http://localhost:8000
-   ```
-
-3. **Start MongoDB:**
-   Make sure MongoDB is running locally on port 27017.
-
-4. **Start the application:**
-   ```bash
-   npm run dev
-   ```
-
-5. **Open the app:**
-   Visit `http://localhost:8000` in your browser.
-
----
-
-## 🛠 Tech Stack
+##  Tech Stack
 
 | Component | Technology |
 |-----------|------------|
@@ -198,39 +159,6 @@ Invalid token → 401 response → auto-logout
 ```
 
 ---
-
-## 🧪 Testing the API
-
-```bash
-# Signup
-curl -X POST http://localhost:8000/api/auth/signup \
-  -H "Content-Type: application/json" \
-  -d '{"name":"John Doe","email":"john@example.com","password":"password123"}'
-
-# Login
-curl -X POST http://localhost:8000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"john@example.com","password":"password123"}'
-
-# Get todos (replace TOKEN with actual JWT)
-curl http://localhost:8000/api/todos \
-  -H "Authorization: Bearer TOKEN"
-
-# Create todo
-curl -X POST http://localhost:8000/api/todos \
-  -H "Authorization: Bearer TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Complete project","priority":"high"}'
-
-# Toggle complete (replace TODO_ID)
-curl -X PATCH http://localhost:8000/api/todos/TODO_ID \
-  -H "Authorization: Bearer TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"completed":true}'
-
-# Delete todo
-curl -X DELETE http://localhost:8000/api/todos/TODO_ID \
-  -H "Authorization: Bearer TOKEN"
 ```
 
 ---
