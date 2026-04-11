@@ -10,18 +10,36 @@ export const signup = async (req, res) => {
     try {
         const { name, email, password } = req.body;
 
-        // Generate token
-        const token = generateToken(user._id);
+        // Validation
+        if (!name || !email || !password) {
+            return res.status(400).json({ message: 'Name, email, and password are required' });
+        }
+        const existingUser = await User.findOne({ Email: email });
+        if (existingUser) {
+            return res.status(409).json({ message: 'User already exists' });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        // Create new user
+        const newUser = new User({
+            FullName: name,
+            Email: email,
+            Password: hashedPassword
+        });
+        await newUser.save();
+
+        const token = generateToken(newUser._id);
 
         // Set session for additional persistence
-        req.session.userId = user._id;
+        req.session.userId = newUser._id;
 
         res.status(201).json({
             token,
             user: {
-                id: user._id,
-                name: user.FullName,
-                email: user.Email
+                id: newUser._id,
+                name: newUser.FullName,
+                email: newUser.Email
             }
         });
     } catch (error) {
