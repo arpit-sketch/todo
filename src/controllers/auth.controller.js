@@ -31,9 +31,6 @@ export const signup = async (req, res) => {
 
         const token = generateToken(newUser._id);
 
-        // Set session for additional persistence
-        req.session.userId = newUser._id;
-
         res.status(201).json({
             token,
             user: {
@@ -42,6 +39,7 @@ export const signup = async (req, res) => {
                 email: newUser.Email
             }
         });
+
     } catch (error) {
         console.error('Signup error:', error);
         res.status(500).json({ message: 'Server error' });
