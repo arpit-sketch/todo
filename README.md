@@ -21,6 +21,8 @@ A modern, responsive todo application with user authentication, priority-based t
 
 ```
 todo-app/
+├── api/
+│   └── index.js            # API entry point
 ├── public/
 │   ├── index.html          # Landing page
 │   ├── login.html          # Login page
