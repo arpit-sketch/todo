@@ -1,248 +1,536 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Sign In — Taskr</title>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg: #06060d;
-      --surface: #0f0f1a;
-      --surface2: #171724;
-      --border: #23233a;
-      --accent: #7c6af7;
-      --accent2: #f7a26a;
-      --accent3: #6af7c4;
-      --text: #eeeef8;
-      --text-muted: #6e6e92;
-      --danger: #f76a6a;
-    }
-    html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — Taskr</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      window.va =
+        window.va ||
+        function () {
+          (window.vaq = window.vaq || []).push(arguments);
+        };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #06060d;
+        --surface: #0f0f1a;
+        --surface2: #171724;
+        --border: #23233a;
+        --accent: #7c6af7;
+        --accent2: #f7a26a;
+        --accent3: #6af7c4;
+        --text: #eeeef8;
+        --text-muted: #6e6e92;
+        --danger: #f76a6a;
+      }
+      html,
+      body {
+        height: 100%;
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        overflow: hidden;
+      }
 
-    .bg-canvas { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
-    .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: .4; animation: drift 16s ease-in-out infinite; }
-    .orb-1 { width: 600px; height: 600px; background: radial-gradient(circle, #7c6af7 0%, transparent 70%); top: -200px; left: -100px; }
-    .orb-2 { width: 400px; height: 400px; background: radial-gradient(circle, #6af7c4 0%, transparent 70%); bottom: -100px; right: 10%; animation-delay: -7s; opacity: .25; }
-    @keyframes drift { 0%,100%{transform:translate(0,0)} 50%{transform:translate(30px,-20px)} }
+      .bg-canvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+      }
+      .orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(100px);
+        opacity: 0.4;
+        animation: drift 16s ease-in-out infinite;
+      }
+      .orb-1 {
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, #7c6af7 0%, transparent 70%);
+        top: -200px;
+        left: -100px;
+      }
+      .orb-2 {
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, #6af7c4 0%, transparent 70%);
+        bottom: -100px;
+        right: 10%;
+        animation-delay: -7s;
+        opacity: 0.25;
+      }
+      @keyframes drift {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        50% {
+          transform: translate(30px, -20px);
+        }
+      }
 
-    .bg-grid {
-      position: fixed; inset: 0; z-index: 0;
-      background-image: linear-gradient(rgba(124,106,247,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(124,106,247,.04) 1px, transparent 1px);
-      background-size: 60px 60px;
-    }
+      .bg-grid {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background-image:
+          linear-gradient(rgba(124, 106, 247, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(124, 106, 247, 0.04) 1px, transparent 1px);
+        background-size: 60px 60px;
+      }
 
-    .page-wrap {
-      position: relative; z-index: 1; height: 100vh;
-      display: grid; grid-template-columns: 1fr 1fr;
-    }
+      .page-wrap {
+        position: relative;
+        z-index: 1;
+        height: 100vh;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
 
-    /* Left panel */
-    .left-panel {
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: 40px 48px; border-right: 1px solid var(--border);
-      background: rgba(15,15,26,.6); backdrop-filter: blur(20px);
-    }
-    .panel-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-    .panel-logo-icon { width: 36px; height: 36px; background: var(--accent); border-radius: 10px; display: grid; place-items: center; font-size: 18px; box-shadow: 0 0 20px rgba(124,106,247,.5); }
-    .panel-logo-name { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--text); }
+      /* Left panel */
+      .left-panel {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 40px 48px;
+        border-right: 1px solid var(--border);
+        background: rgba(15, 15, 26, 0.6);
+        backdrop-filter: blur(20px);
+      }
+      .panel-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+      }
+      .panel-logo-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--accent);
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+        box-shadow: 0 0 20px rgba(124, 106, 247, 0.5);
+      }
+      .panel-logo-name {
+        font-family: "Syne", sans-serif;
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--text);
+      }
 
-    .panel-content { }
-    .panel-headline {
-      font-family: 'Syne', sans-serif; font-size: clamp(32px, 3vw, 48px);
-      font-weight: 800; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 18px;
-      animation: fadeUp .6s .1s both;
-    }
-    .panel-headline span {
-      background: linear-gradient(135deg, var(--accent), var(--accent3));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    }
-    .panel-sub { color: var(--text-muted); font-size: 15px; line-height: 1.7; max-width: 340px; animation: fadeUp .6s .2s both; }
+      .panel-content {
+      }
+      .panel-headline {
+        font-family: "Syne", sans-serif;
+        font-size: clamp(32px, 3vw, 48px);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -1.5px;
+        margin-bottom: 18px;
+        animation: fadeUp 0.6s 0.1s both;
+      }
+      .panel-headline span {
+        background: linear-gradient(135deg, var(--accent), var(--accent3));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .panel-sub {
+        color: var(--text-muted);
+        font-size: 15px;
+        line-height: 1.7;
+        max-width: 340px;
+        animation: fadeUp 0.6s 0.2s both;
+      }
 
-    .testimonial {
-      background: var(--surface2); border: 1px solid var(--border); border-radius: 16px;
-      padding: 20px 24px; animation: fadeUp .6s .3s both;
-    }
-    .testimonial-text { font-size: 14px; line-height: 1.6; color: var(--text-muted); margin-bottom: 14px; font-style: italic; }
-    .testimonial-author { display: flex; align-items: center; gap: 10px; }
-    .testimonial-avatar {
-      width: 32px; height: 32px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff;
-    }
-    .testimonial-name { font-size: 13px; font-weight: 500; }
-    .testimonial-role { font-size: 11px; color: var(--text-muted); }
+      .testimonial {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px 24px;
+        animation: fadeUp 0.6s 0.3s both;
+      }
+      .testimonial-text {
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-muted);
+        margin-bottom: 14px;
+        font-style: italic;
+      }
+      .testimonial-author {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .testimonial-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        font-weight: 700;
+        color: #fff;
+      }
+      .testimonial-name {
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .testimonial-role {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
 
-    /* Right panel — form */
-    .right-panel {
-      display: flex; align-items: center; justify-content: center;
-      padding: 40px 48px; overflow-y: auto;
-    }
-    .auth-form-wrap { width: 100%; max-width: 400px; animation: fadeUp .6s .15s both; }
+      /* Right panel — form */
+      .right-panel {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 48px;
+        overflow-y: auto;
+      }
+      .auth-form-wrap {
+        width: 100%;
+        max-width: 400px;
+        animation: fadeUp 0.6s 0.15s both;
+      }
 
-    .form-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; margin-bottom: 6px; }
-    .form-sub { color: var(--text-muted); font-size: 14px; margin-bottom: 36px; }
+      .form-title {
+        font-family: "Syne", sans-serif;
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .form-sub {
+        color: var(--text-muted);
+        font-size: 14px;
+        margin-bottom: 36px;
+      }
 
-    .form-group { margin-bottom: 18px; }
-    label { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
-    input[type=email], input[type=password], input[type=text] {
-      width: 100%; background: var(--surface2); border: 1.5px solid var(--border);
-      border-radius: 10px; padding: 13px 16px; color: var(--text);
-      font-family: 'DM Sans', sans-serif; font-size: 15px; outline: none;
-      transition: border-color .2s, box-shadow .2s;
-    }
-    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,106,247,.15); }
-    input::placeholder { color: var(--text-muted); }
+      .form-group {
+        margin-bottom: 18px;
+      }
+      label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-muted);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+      input[type="email"],
+      input[type="password"],
+      input[type="text"] {
+        width: 100%;
+        background: var(--surface2);
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        padding: 13px 16px;
+        color: var(--text);
+        font-family: "DM Sans", sans-serif;
+        font-size: 15px;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(124, 106, 247, 0.15);
+      }
+      input::placeholder {
+        color: var(--text-muted);
+      }
 
-    .btn-submit {
-      width: 100%; background: var(--accent); color: #fff; border: none; border-radius: 10px;
-      padding: 14px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-      box-shadow: 0 6px 24px rgba(124,106,247,.4); transition: all .2s; margin-top: 8px;
-    }
-    .btn-submit:hover { background: #9080ff; transform: translateY(-1px); box-shadow: 0 8px 32px rgba(124,106,247,.5); }
-    .btn-submit:disabled { opacity: .7; cursor: not-allowed; transform: none; }
+      .btn-submit {
+        width: 100%;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 14px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 6px 24px rgba(124, 106, 247, 0.4);
+        transition: all 0.2s;
+        margin-top: 8px;
+      }
+      .btn-submit:hover {
+        background: #9080ff;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 32px rgba(124, 106, 247, 0.5);
+      }
+      .btn-submit:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+      }
 
-    .divider { display: flex; align-items: center; gap: 12px; margin: 24px 0; color: var(--text-muted); font-size: 12px; }
-    .divider::before, .divider::after { content:''; flex:1; height:1px; background: var(--border); }
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 24px 0;
+        color: var(--text-muted);
+        font-size: 12px;
+      }
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
 
-    .auth-switch { text-align: center; font-size: 14px; color: var(--text-muted); margin-top: 20px; }
-    .auth-switch a { color: var(--accent); text-decoration: none; font-weight: 500; }
-    .auth-switch a:hover { text-decoration: underline; }
+      .auth-switch {
+        text-align: center;
+        font-size: 14px;
+        color: var(--text-muted);
+        margin-top: 20px;
+      }
+      .auth-switch a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .auth-switch a:hover {
+        text-decoration: underline;
+      }
 
-    .error-msg {
-      background: rgba(247,106,106,.1); border: 1px solid rgba(247,106,106,.25); color: #f79a9a;
-      border-radius: 10px; padding: 11px 16px; font-size: 13px; margin-bottom: 18px; display: none;
-    }
-    .error-msg.show { display: block; animation: shake .4s; }
-    @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-5px)} 40%,80%{transform:translateX(5px)} }
+      .error-msg {
+        background: rgba(247, 106, 106, 0.1);
+        border: 1px solid rgba(247, 106, 106, 0.25);
+        color: #f79a9a;
+        border-radius: 10px;
+        padding: 11px 16px;
+        font-size: 13px;
+        margin-bottom: 18px;
+        display: none;
+      }
+      .error-msg.show {
+        display: block;
+        animation: shake 0.4s;
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20%,
+        60% {
+          transform: translateX(-5px);
+        }
+        40%,
+        80% {
+          transform: translateX(5px);
+        }
+      }
 
-    .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.25); border-top-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; display: none; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes fadeUp { from { opacity:0; transform: translateY(20px); } }
+      .spinner {
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+        display: none;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+      }
 
-    @media (max-width: 768px) {
-      .page-wrap { grid-template-columns: 1fr; overflow-y: auto; }
-      .left-panel { display: none; }
-      .right-panel { min-height: 100vh; }
-    }
-  </style>
-</head>
-<body>
-
-<div class="bg-canvas">
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-</div>
-<div class="bg-grid"></div>
-
-<div class="page-wrap">
-
-  <!-- Left panel -->
-  <div class="left-panel">
-    <a href="index.html" class="panel-logo">
-      <div class="panel-logo-icon">✦</div>
-      <div class="panel-logo-name">Taskr</div>
-    </a>
-
-    <div class="panel-content">
-      <h1 class="panel-headline">Your most<br/>productive self<br/><span>starts here.</span></h1>
-      <p class="panel-sub">Organize tasks, set priorities, and actually get things done. Taskr stays out of your way so you can focus on what matters.</p>
+      @media (max-width: 768px) {
+        .page-wrap {
+          grid-template-columns: 1fr;
+          overflow-y: auto;
+        }
+        .left-panel {
+          display: none;
+        }
+        .right-panel {
+          min-height: 100vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-canvas">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
     </div>
+    <div class="bg-grid"></div>
 
-    <div class="testimonial">
-      <p class="testimonial-text">"I've tried every todo app out there. Taskr is the only one I keep coming back to — it just works."</p>
-      <div class="testimonial-author">
-        <div class="testimonial-avatar">AK</div>
-        <div>
-          <div class="testimonial-name">Aditya K.</div>
-          <div class="testimonial-role">Product Designer</div>
+    <div class="page-wrap">
+      <!-- Left panel -->
+      <div class="left-panel">
+        <a href="index.html" class="panel-logo">
+          <div class="panel-logo-icon">✦</div>
+          <div class="panel-logo-name">Taskr</div>
+        </a>
+
+        <div class="panel-content">
+          <h1 class="panel-headline">
+            Your most<br />productive self<br /><span>starts here.</span>
+          </h1>
+          <p class="panel-sub">
+            Organize tasks, set priorities, and actually get things done. Taskr
+            stays out of your way so you can focus on what matters.
+          </p>
+        </div>
+
+        <div class="testimonial">
+          <p class="testimonial-text">
+            "I've tried every todo app out there. Taskr is the only one I keep
+            coming back to — it just works."
+          </p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">AK</div>
+            <div>
+              <div class="testimonial-name">Aditya K.</div>
+              <div class="testimonial-role">Product Designer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right panel -->
+      <div class="right-panel">
+        <div class="auth-form-wrap">
+          <div class="form-title">Welcome back</div>
+          <div class="form-sub">Sign in to your Taskr account</div>
+
+          <div class="error-msg" id="login-error"></div>
+
+          <div class="form-group">
+            <label for="email">Email address</label>
+            <input
+              type="email"
+              id="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+            />
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              placeholder="Your password"
+              autocomplete="current-password"
+            />
+          </div>
+
+          <button class="btn-submit" id="submit-btn" onclick="handleLogin()">
+            <span id="btn-label">Sign in</span>
+            <div class="spinner" id="spinner"></div>
+          </button>
+
+          <div class="divider">or</div>
+
+          <div class="auth-switch">
+            Don't have an account?
+            <a href="signup.html">Create one for free →</a>
+          </div>
+          <div style="text-align: center; margin-top: 16px">
+            <a
+              href="index.html"
+              style="
+                color: var(--text-muted);
+                font-size: 13px;
+                text-decoration: none;
+              "
+              >← Back to home</a
+            >
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Right panel -->
-  <div class="right-panel">
-    <div class="auth-form-wrap">
-      <div class="form-title">Welcome back</div>
-      <div class="form-sub">Sign in to your Taskr account</div>
+    <script>
+      const API_BASE = "/api"; // ← update to your server
 
-      <div class="error-msg" id="login-error"></div>
+      // Redirect if already logged in
+      if (localStorage.getItem("taskr_session")) {
+        window.location.href = "app.html";
+      }
 
-      <div class="form-group">
-        <label for="email">Email address</label>
-        <input type="email" id="email" placeholder="you@example.com" autocomplete="email"/>
-      </div>
-      <div class="form-group">
-        <label for="password">Password</label>
-        <input type="password" id="password" placeholder="Your password" autocomplete="current-password"/>
-      </div>
-
-      <button class="btn-submit" id="submit-btn" onclick="handleLogin()">
-        <span id="btn-label">Sign in</span>
-        <div class="spinner" id="spinner"></div>
-      </button>
-
-      <div class="divider">or</div>
-
-      <div class="auth-switch">Don't have an account? <a href="signup.html">Create one for free →</a></div>
-      <div style="text-align:center;margin-top:16px"><a href="index.html" style="color:var(--text-muted);font-size:13px;text-decoration:none">← Back to home</a></div>
-    </div>
-  </div>
-
-</div>
-
-<script>
-  const API_BASE = '/api'; // ← update to your server
-
-  // Redirect if already logged in
-  if (localStorage.getItem('taskr_session')) {
-    window.location.href = 'app.html';
-  }
-
-  document.getElementById('password').addEventListener('keydown', e => {
-    if (e.key === 'Enter') handleLogin();
-  });
-
-  async function handleLogin() {
-    const email    = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
-    const errEl    = document.getElementById('login-error');
-    errEl.classList.remove('show');
-
-    if (!email || !password) {
-      errEl.textContent = 'Please fill in all fields.';
-      return errEl.classList.add('show');
-    }
-
-    const btn = document.getElementById('submit-btn');
-    document.getElementById('btn-label').style.opacity = '0';
-    document.getElementById('spinner').style.display = 'block';
-    btn.disabled = true;
-
-    try {
-      const res  = await fetch(`${API_BASE}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+      document.getElementById("password").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") handleLogin();
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Invalid credentials');
 
-      // Save session and go to app
-      // Expected: { token: "...", user: { id, name, email } }
-      localStorage.setItem('taskr_session', JSON.stringify({ token: data.token, user: data.user }));
-      window.location.href = 'app.html';
-    } catch (e) {
-      errEl.textContent = e.message;
-      errEl.classList.add('show');
-      document.getElementById('btn-label').style.opacity = '1';
-      document.getElementById('spinner').style.display = 'none';
-      btn.disabled = false;
-    }
-  }
-</script>
-</body>
+      async function handleLogin() {
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const errEl = document.getElementById("login-error");
+        errEl.classList.remove("show");
+
+        if (!email || !password) {
+          errEl.textContent = "Please fill in all fields.";
+          return errEl.classList.add("show");
+        }
+
+        const btn = document.getElementById("submit-btn");
+        document.getElementById("btn-label").style.opacity = "0";
+        document.getElementById("spinner").style.display = "block";
+        btn.disabled = true;
+
+        try {
+          const res = await fetch(`${API_BASE}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || "Invalid credentials");
+
+          // Save session and go to app
+          // Expected: { token: "...", user: { id, name, email } }
+          localStorage.setItem(
+            "taskr_session",
+            JSON.stringify({ token: data.token, user: data.user }),
+          );
+          window.location.href = "app.html";
+        } catch (e) {
+          errEl.textContent = e.message;
+          errEl.classList.add("show");
+          document.getElementById("btn-label").style.opacity = "1";
+          document.getElementById("spinner").style.display = "none";
+          btn.disabled = false;
+        }
+      }
+    </script>
+  </body>
 </html>
