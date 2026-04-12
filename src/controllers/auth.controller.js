@@ -70,9 +70,6 @@ export const login = async (req, res) => {
         // Generate token
         const token = generateToken(user._id);
 
-        // Set session for additional persistence
-        req.session.userId = user._id;
-
         res.json({
             token,
             user: {
@@ -81,6 +78,7 @@ export const login = async (req, res) => {
                 email: user.Email
             }
         });
+
     } catch (error) {
         console.error('Login error:', error);
         res.status(500).json({ message: 'Server error' });
@@ -89,13 +87,6 @@ export const login = async (req, res) => {
 
 export const logout = async (req, res) => {
     try {
-        // Clear session
-        req.session.destroy((err) => {
-            if (err) {
-                console.error('Session destroy error:', err);
-            }
-        });
-
         // For JWT, logout is handled client-side by removing the token
         res.json({ message: 'Logged out' });
     } catch (error) {
